@@ -23,8 +23,8 @@ deobfuscated/               # deobfuscated .json save files
 ### Deobfuscate / obfuscate (ROT39)
 
 ```bash
-uv run potion-rot input/GameSave1.rjson             # → input/GameSave1.rjson.json
-uv run potion-rot deobfuscated/GameSave1.rjson.json # obfuscates → .rjson.rotated
+uv run ppd deobfuscate input/GameSave1.rjson             # → input/GameSave1.rjson.json
+uv run ppd deobfuscate deobfuscated/GameSave1.rjson.json # obfuscates → .rjson.rotated
 ```
 
 ### Max out item quantities
@@ -32,9 +32,11 @@ uv run potion-rot deobfuscated/GameSave1.rjson.json # obfuscates → .rjson.rota
 Sets `itemQty` to 999 on all `MATERIAL_`, `POTION_`, `FOOD_`, and `GIFT_MOON_CLOVE` items:
 
 ```bash
-uv run max-qty input/GameSave1.rjson             # deobfuscates, modifies, writes back
-uv run max-qty deobfuscated/GameSave1.rjson.json # already deobfuscated
+uv run ppd max-qty input/GameSave1.rjson             # deobfuscates, modifies, writes back
+uv run ppd max-qty deobfuscated/GameSave1.rjson.json # already deobfuscated
 ```
+
+Backward-compatible aliases (`potion-rot` and `max-qty`) also work.
 
 ## Tests
 

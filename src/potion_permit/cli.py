@@ -2,8 +2,9 @@
 CLI entry points for Potion Permit save utilities.
 
 Registered as console_scripts in pyproject.toml:
-  - ``potion-rot``  → deobfuscate/obfuscate save files
-  - ``max-qty``     → boost item quantities to 999
+  - ``ppd``           → top-level CLI with ``deobfuscate`` and ``max-qty`` subcommands
+  - ``potion-rot``    → deobfuscate/obfuscate save files (backward compat)
+  - ``max-qty``       → boost item quantities to 999 (backward compat)
 """
 
 import json
@@ -25,16 +26,16 @@ def _load_json(path: str | Path) -> dict:
         return json.loads(rot39(raw))
 
 
-# ── rot ─────────────────────────────────────────────────────────────────
+# ── deobfuscate ─────────────────────────────────────────────────────────
 
 
-def build_rot_parser(
+def build_deobfuscate_parser(
     subparser: argparse._SubParsersAction | None = None,
 ) -> argparse.ArgumentParser:
-    """Build argparser for the ``rot`` subcommand (or standalone)."""
+    """Build argparser for the ``deobfuscate`` subcommand (or standalone)."""
     if subparser is not None:
         parser = subparser.add_parser(
-            "rot",
+            "deobfuscate",
             help="Deobfuscate/obfuscate a save file via ROT39",
             description="Convert between .rjson (obfuscated) and .json (readable) save files.",
             epilog="ROT39 is symmetric — the same command obfuscates and deobfuscates.",
@@ -49,8 +50,8 @@ def build_rot_parser(
     return parser
 
 
-def run_rot(args) -> None:
-    """Execute the rot command."""
+def run_deobfuscate(args) -> None:
+    """Execute the deobfuscate command."""
     data = Path(args.input).read_text(encoding="utf-8")
     result = rot39(data)
 
@@ -111,35 +112,40 @@ def run_maxqty(args) -> None:
     print(f"Done — set itemQty to 999 for {modified} items in {out_path}")
 
 
-# ── Top-level dispatch ──────────────────────────────────────────────────
+# ── Top-level dispatch (ppd) ────────────────────────────────────────────
 
 
-def main():
-    """Top-level entry point that dispatches to subcommands."""
+def build_ppd_parser() -> argparse.ArgumentParser:
+    """Build the top-level ``ppd`` argparser with subcommands."""
     parser = argparse.ArgumentParser(
+        prog="ppd",
         description="Potion Permit save-file utilities",
         epilog="Use ``%(prog)s <command> --help`` for subcommand details.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
-
-    build_rot_parser(sub)
+    build_deobfuscate_parser(sub)
     build_maxqty_parser(sub)
+    return parser
 
+
+def ppd_main():
+    """Top-level entry point for ``ppd`` (console_script)."""
+    parser = build_ppd_parser()
     args = parser.parse_args()
 
-    if args.command == "rot":
-        run_rot(args)
+    if args.command == "deobfuscate":
+        run_deobfuscate(args)
     elif args.command == "max-qty":
         run_maxqty(args)
 
 
-# ── Standalone entry points (used by console_scripts) ───────────────────
+# ── Standalone entry points (backward compat) ───────────────────────────
 
 
-def rot_main():
+def deobfuscate_main():
     """Standalone entry point for ``potion-rot``."""
-    parser = build_rot_parser()
-    run_rot(parser.parse_args())
+    parser = build_deobfuscate_parser()
+    run_deobfuscate(parser.parse_args())
 
 
 def maxqty_main():
