@@ -15,6 +15,7 @@ wheels/
 .venv/
 /deobfuscated
 /input
+/max
 /obfuscated
 megalinter-reports/
 node_modules/
