@@ -34,6 +34,7 @@ def _max_qty_in_place(data: dict) -> int:
         if (
             id_str.startswith(("MATERIAL_", "POTION_", "FOOD_"))
             or id_str == "GIFT_MOON_CLOVE"
+            or id_str.endswith("_WORM")
         ):
             item["itemQty"] = 999
             modified += 1
