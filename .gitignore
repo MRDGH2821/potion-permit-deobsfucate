@@ -1,12 +1,19 @@
 # Python-generated files
-__pycache__/
+*.egg-info
 *.py[oc]
+__pycache__/
 build/
 dist/
 wheels/
-*.egg-info
 
 # Virtual environments
 .venv
+
+# other
+.devenv
+.direnv
+.venv/
 /deobfuscated
 /input
+megalinter-reports/
+node_modules/

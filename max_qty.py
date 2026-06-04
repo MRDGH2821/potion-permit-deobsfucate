@@ -12,7 +12,6 @@ Usage:
     uv run material_qty.py save.rjson -o save_modded.rjson
 """
 
-import sys
 import json
 import argparse
 
@@ -24,8 +23,7 @@ _ROT = 39
 def rot39(text: str) -> str:
     """Apply ROT39 cipher — symmetric, so encoding and decoding are the same."""
     return "".join(
-        _KEY[(_KEY.index(c) + _ROT) % _KEY_LEN] if c in _KEY else c
-        for c in text
+        _KEY[(_KEY.index(c) + _ROT) % _KEY_LEN] if c in _KEY else c for c in text
     )
 
 
@@ -46,8 +44,12 @@ def main():
     parser = argparse.ArgumentParser(
         description="Set itemQty to 999 for all MATERIAL_ items in a Potion Permit save file."
     )
-    parser.add_argument("input", help="Input save file (.rjson obfuscated or .json deobfuscated)")
-    parser.add_argument("-o", "--output", help="Output file path (default: overwrites input)")
+    parser.add_argument(
+        "input", help="Input save file (.rjson obfuscated or .json deobfuscated)"
+    )
+    parser.add_argument(
+        "-o", "--output", help="Output file path (default: overwrites input)"
+    )
     args = parser.parse_args()
 
     data = load_json(args.input)
@@ -57,7 +59,12 @@ def main():
 
     for item in inventory:
         id_str = item.get("itemIDString", "")
-        if id_str.startswith("MATERIAL_") or id_str.startswith("POTION_") or id_str.startswith("FOOD_") or id_str == "GIFT_MOON_CLOVE":
+        if (
+            id_str.startswith("MATERIAL_")
+            or id_str.startswith("POTION_")
+            or id_str.startswith("FOOD_")
+            or id_str == "GIFT_MOON_CLOVE"
+        ):
             item["itemQty"] = 999
             modified += 1
 

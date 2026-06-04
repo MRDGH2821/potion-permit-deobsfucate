@@ -11,7 +11,6 @@ Usage:
     python potion_rot.py save.rjson -o save.json   # explicit output
 """
 
-import sys
 import argparse
 
 _KEY = "QDXkW<_(V?cqK.lJ>-*y&zv9prf8biYCFeMxBm6ZnG3H4OuS1UaI5TwtoA#Rs!,7d2@L^gNhj)EP$0"
@@ -23,8 +22,7 @@ def rot39(text: str) -> str:
     """Apply ROT39 cipher: replace each char with one 39 steps ahead in the key.
     Characters not in the key pass through unchanged."""
     return "".join(
-        _KEY[(_KEY.index(c) + _ROT) % _KEY_LEN] if c in _KEY else c
-        for c in text
+        _KEY[(_KEY.index(c) + _ROT) % _KEY_LEN] if c in _KEY else c for c in text
     )
 
 
@@ -45,7 +43,11 @@ def main():
     if args.output:
         out_path = args.output
     else:
-        out_path = args.input + ".json" if args.input.lower().endswith(".rjson") else args.input + ".rotated"
+        out_path = (
+            args.input + ".json"
+            if args.input.lower().endswith(".rjson")
+            else args.input + ".rotated"
+        )
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(result)
