@@ -25,14 +25,12 @@ def _load_json(path: str | Path) -> dict:
         return json.loads(rot39(raw))
 
 
-def _rot_transform(input_path: str | Path, default_suffix: str) -> str:
-    """Read a file, apply ROT39, write result, return output path."""
-    data = Path(input_path).read_text(encoding="utf-8")
+def _rot_transform_file(input_path: Path, output_path: Path) -> None:
+    """Read a file, apply ROT39, write result to output_path."""
+    data = input_path.read_text(encoding="utf-8")
     result = rot39(data)
-    out_path = f"{input_path}{default_suffix}"
-    Path(out_path).write_text(result, encoding="utf-8")
-    print(f"Done — wrote {len(result)} bytes to {out_path}")
-    return out_path
+    output_path.write_text(result, encoding="utf-8")
+    print(f"  {input_path.name} → {output_path}")
 
 
 # ── deobfuscate ─────────────────────────────────────────────────────────
@@ -45,31 +43,55 @@ def build_deobfuscate_parser(
     if subparser is not None:
         parser = subparser.add_parser(
             "deobfuscate",
-            help="Decode a .rjson file to readable JSON",
-            description="Convert an obfuscated .rjson file into readable JSON.",
+            help="Decode .rjson files to readable JSON",
+            description="Convert obfuscated .rjson files into readable JSON. "
+            "With no arguments, processes all .rjson files from input/ into deobfuscated/.",
         )
     else:
         parser = argparse.ArgumentParser(
-            description="Convert an obfuscated .rjson file into readable JSON.",
+            description="Convert obfuscated .rjson files into readable JSON. "
+            "With no arguments, processes all .rjson files from input/ into deobfuscated/.",
         )
-    parser.add_argument("input", help="Obfuscated save file (.rjson)")
+    parser.add_argument(
+        "input",
+        nargs="?",
+        help="Obfuscated save file (.rjson). If omitted, batch-processes all .rjson files "
+        "from input/ into deobfuscated/.",
+    )
     parser.add_argument(
         "-o",
         "--output",
-        help="Output file path (default: <input>.json)",
+        help="Output file path (default: <input>.json, or deobfuscated/ for batch mode)",
     )
     return parser
 
 
 def run_deobfuscate(args) -> None:
     """Execute the deobfuscate command."""
+    # Batch mode — no input file given
+    if args.input is None:
+        src_dir = Path("input")
+        dst_dir = Path("deobfuscated")
+        if not src_dir.is_dir():
+            print(f"Error: '{src_dir}/' directory not found in {Path.cwd()}")
+            raise SystemExit(1)
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        files = sorted(src_dir.glob("*.rjson"))
+        if not files:
+            print(f"No .rjson files found in '{src_dir}/'")
+            return
+        print(f"Deobfuscating {len(files)} file(s) from '{src_dir}/' → '{dst_dir}/':")
+        for src in files:
+            dst = dst_dir / src.with_suffix(".json").name
+            _rot_transform_file(src, dst)
+        return
+
+    # Single file mode
     if args.output:
-        data = Path(args.input).read_text(encoding="utf-8")
-        result = rot39(data)
-        Path(args.output).write_text(result, encoding="utf-8")
-        print(f"Done — wrote {len(result)} bytes to {args.output}")
+        _rot_transform_file(Path(args.input), Path(args.output))
     else:
-        _rot_transform(args.input, ".json")
+        dst = Path(f"{args.input}.json")
+        _rot_transform_file(Path(args.input), dst)
 
 
 # ── obfuscate ───────────────────────────────────────────────────────────
@@ -100,13 +122,8 @@ def build_obfuscate_parser(
 
 def run_obfuscate(args) -> None:
     """Execute the obfuscate command."""
-    if args.output:
-        data = Path(args.input).read_text(encoding="utf-8")
-        result = rot39(data)
-        Path(args.output).write_text(result, encoding="utf-8")
-        print(f"Done — wrote {len(result)} bytes to {args.output}")
-    else:
-        _rot_transform(args.input, ".rjson")
+    dst = Path(args.output) if args.output else Path(f"{args.input}.rjson")
+    _rot_transform_file(Path(args.input), dst)
 
 
 # ── max-qty ─────────────────────────────────────────────────────────────
