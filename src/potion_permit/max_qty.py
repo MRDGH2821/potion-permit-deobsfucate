@@ -14,6 +14,17 @@ def _is_obfuscated(path: Path) -> bool:
     return path.suffix.lower() == ".rjson"
 
 
+def _max_resources(data: dict) -> dict:
+    """Set gold, wood, and stone to max values. Returns a dict of what was set."""
+    overrides = {"gold": 999999, "wood": 99999, "stone": 99999}
+    applied = {}
+    for key, val in overrides.items():
+        if key in data:
+            data[key] = val
+            applied[key] = val
+    return applied
+
+
 def _max_qty_in_place(data: dict) -> int:
     """Mutate item quantities to 999 in-place. Returns count of modified items."""
     inventory = data.get("playerInventoryItemData", [])
@@ -43,15 +54,15 @@ def build_parser(
     if subparser is not None:
         parser = subparser.add_parser(
             "max-qty",
-            help="Set item quantities to 999",
-            description="Set itemQty to 999 for MATERIAL_, POTION_, FOOD_, and other targeted items. "
+            help="Set item quantities to 999 and resources to max",
+            description="Set itemQty to 999, and gold/wood/stone to max values. "
             "The original file is backed up with a .bak extension. "
             "For .rjson (obfuscated) input, the output is re-obfuscated. "
             "For .json (deobfuscated) input, a re-obfuscated copy is also produced.",
         )
     else:
         parser = argparse.ArgumentParser(
-            description="Set itemQty to 999 for MATERIAL_, POTION_, FOOD_, and other targeted items. "
+            description="Set itemQty to 999, and gold/wood/stone to max values. "
             "The original file is backed up with a .bak extension. "
             "For .rjson (obfuscated) input, the output is re-obfuscated. "
             "For .json (deobfuscated) input, a re-obfuscated copy is also produced.",
@@ -77,24 +88,33 @@ def run(args) -> None:
 
     # Apply max-qty
     modified = _max_qty_in_place(data)
+    res = _max_resources(data)
+
+    parts = []
+    if modified:
+        parts.append(f"set itemQty to 999 for {modified} items")
+    if res:
+        parts.append(f"resources: {', '.join(f'{k}={v}' for k, v in res.items())}")
+    summary = "; ".join(parts)
+
     json_bytes = json.dumps(data, indent=4, ensure_ascii=False)
 
     if args.output:
         # Explicit output path — write raw JSON there
         dst = Path(args.output)
         dst.write_text(json_bytes, encoding="utf-8")
-        print(f"Done — set itemQty to 999 for {modified} items in {dst}")
+        print(f"Done — {summary} in {dst}")
         return
 
     if obfuscated:
         # Obfuscated in → max-qty → re-obfuscate out (same name)
         result = rot39(json_bytes)
         src.write_text(result, encoding="utf-8")
-        print(f"Done — set itemQty to 999 for {modified} items in {src} (obfuscated)")
+        print(f"Done — {summary} in {src} (obfuscated)")
     else:
         # Deobfuscated in → max-qty → JSON out + obfuscated copy
         src.write_text(json_bytes, encoding="utf-8")
-        print(f"Done — set itemQty to 999 for {modified} items in {src}")
+        print(f"Done — {summary} in {src}")
 
         rjson_path = src.with_suffix(".rjson")
         rjson_path.write_text(rot39(json_bytes), encoding="utf-8")
