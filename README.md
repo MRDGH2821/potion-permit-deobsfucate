@@ -20,11 +20,16 @@ deobfuscated/               # deobfuscated .json save files
 
 ## Usage
 
-### Deobfuscate / obfuscate (ROT39)
+### Deobfuscate
 
 ```bash
-uv run ppd deobfuscate input/GameSave1.rjson             # → input/GameSave1.rjson.json
-uv run ppd deobfuscate deobfuscated/GameSave1.rjson.json # obfuscates → .rjson.rotated
+uv run ppd deobfuscate input/GameSave1.rjson # → input/GameSave1.rjson.json
+```
+
+### Obfuscate
+
+```bash
+uv run ppd obfuscate deobfuscated/GameSave1.rjson.json # → deobfuscated/GameSave1.rjson.json.rjson
 ```
 
 ### Max out item quantities
