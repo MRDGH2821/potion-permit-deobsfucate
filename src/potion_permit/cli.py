@@ -1,10 +1,8 @@
 """
 CLI entry points for Potion Permit save utilities.
 
-Registered as console_scripts in pyproject.toml:
-  - ``ppd``           → top-level CLI with ``deobfuscate`` and ``max-qty`` subcommands
-  - ``potion-rot``    → deobfuscate/obfuscate save files (backward compat)
-  - ``max-qty``       → boost item quantities to 999 (backward compat)
+Registered as console_script in pyproject.toml:
+  - ``ppd``  → top-level CLI with ``deobfuscate`` and ``max-qty`` subcommands
 """
 
 import json
@@ -137,18 +135,3 @@ def ppd_main():
         run_deobfuscate(args)
     elif args.command == "max-qty":
         run_maxqty(args)
-
-
-# ── Standalone entry points (backward compat) ───────────────────────────
-
-
-def deobfuscate_main():
-    """Standalone entry point for ``potion-rot``."""
-    parser = build_deobfuscate_parser()
-    run_deobfuscate(parser.parse_args())
-
-
-def maxqty_main():
-    """Standalone entry point for ``max-qty``."""
-    parser = build_maxqty_parser()
-    run_maxqty(parser.parse_args())

@@ -36,8 +36,6 @@ uv run ppd max-qty input/GameSave1.rjson             # deobfuscates, modifies, w
 uv run ppd max-qty deobfuscated/GameSave1.rjson.json # already deobfuscated
 ```
 
-Backward-compatible aliases (`potion-rot` and `max-qty`) also work.
-
 ## Tests
 
 ```bash

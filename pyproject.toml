@@ -7,8 +7,6 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
-max-qty = "potion_permit.cli:maxqty_main"
-potion-rot = "potion_permit.cli:deobfuscate_main"
 ppd = "potion_permit.cli:ppd_main"
 
 [build-system]
