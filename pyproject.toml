@@ -1,10 +1,11 @@
 [project]
-name = "potion-permit-deobsfucator"
-version = "0.1.0"
+dependencies = []
 description = "Potion Permit save-file utilities — deobfuscation via ROT39 and item editing"
+license = { text = "MIT" }
+name = "potion-permit-deobsfucator"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+version = "0.1.0"
 
 [project.scripts]
 ppd = "potion_permit.cli:ppd_main"
